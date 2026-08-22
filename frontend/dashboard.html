@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Nexus AI</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <!-- Marked.js for rendering markdown tables safely -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-brand">Nexus AI</div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-target="chat-section">💬 AI Chat Assistant</li>
+                <li class="nav-item" data-target="pdf-section">📑 PDF Processing</li>
+                <li class="nav-item" data-target="multi-qa-section">❓ Multi-PDF QA</li>
+                <li class="nav-item" data-target="review-section">📚 Literature Review</li>
+                <li class="nav-item" data-target="compare-section">⚖️ Compare Papers</li>
+                <li class="nav-item" data-target="report-section">📑 Report Generator</li>
+                <li class="nav-item" data-target="citations-section">🔍 Citation Explorer</li>
+                <li class="nav-item" data-target="stats-section">📊 Paper Statistics</li>
+                <li class="nav-item" data-target="library-section">📚 Paper Library</li>
+            </ul>
+            <div class="logout-btn" id="logoutBtn">⏻ Terminate Session</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            
+            <!-- Chat Section -->
+            <div id="chat-section" class="section active">
+                <h2 class="section-title">AI Chat Assistant</h2>
+                <p class="section-subtitle">Interact with the agent, ask questions, or perform generic tasks.</p>
+                <div class="glass-panel">
+                    <div class="chat-box" id="chatBox">
+                        <div class="msg ai">Hello! I am Nexus AI. How can I assist your research today?</div>
+                    </div>
+                    <form class="flex-row" id="chatForm">
+                        <input type="text" id="chatInput" placeholder="Type your message..." required autocomplete="off">
+                        <button type="submit" class="btn-primary" id="chatBtn">Send</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PDF Processing Section -->
+            <div id="pdf-section" class="section">
+                <h2 class="section-title">PDF Processing Hub</h2>
+                <p class="section-subtitle">Upload, index, read, and summarize your research documents.</p>
+                <div class="glass-panel">
+                    <h3>Upload New Papers</h3>
+                    <form id="uploadForm">
+                        <div class="file-upload-wrapper">
+                            <div class="file-upload-text">
+                                <strong>Click or drag PDFs here</strong><br>
+                                <span id="fileStatus">No files selected</span>
+                            </div>
+                            <input type="file" id="pdfFiles" multiple accept=".pdf">
+                        </div>
+                        <button type="submit" class="btn-primary" id="uploadBtn">Upload & Index</button>
+                        <div class="loader" id="uploadLoader"></div>
+                    </form>
+                    <div id="uploadResult" class="result-box"></div>
+                </div>
+
+                <div class="glass-panel">
+                    <h3>Analyze Indexed Papers</h3>
+                    <div class="flex-row" style="margin-bottom: 1rem;">
+                        <select id="pdfSelect">
+                            <option value="">Select a PDF...</option>
+                        </select>
+                        <button class="btn-primary" id="refreshPdfBtn" style="padding: 12px;">↻</button>
+                    </div>
+                    <div class="flex-row">
+                        <button class="btn-primary" id="readBtn">Read PDF</button>
+                        <button class="btn-primary" id="summarizeBtn">Summarize PDF</button>
+                        <div class="loader" id="processLoader"></div>
+                    </div>
+                    <div id="processResult" class="result-box"></div>
+                </div>
+            </div>
+
+            <div id="multi-qa-section" class="section">
+                <h2 class="section-title">Multi-PDF QA</h2>
+                <p class="section-subtitle">Ask questions across your selected research papers.</p>
+                
+                <div class="glass-panel">
+                    <div class="flex-row" style="justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div class="step-header" style="margin-bottom: 0;">
+                            <span class="step-badge">Sources</span>
+                            <h3 style="margin: 0;">Indexed Research Papers</h3>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn-secondary" id="selectAllPapersBtn" style="padding: 5px 15px; font-size: 0.9rem; border: 1px solid var(--border-color); background: rgba(0,0,0,0.3); color: white; border-radius: 5px; cursor: pointer;">Select All</button>
+                            <button type="button" class="btn-secondary" id="clearAllPapersBtn" style="padding: 5px 15px; font-size: 0.9rem; border: 1px solid var(--border-color); background: rgba(0,0,0,0.3); color: white; border-radius: 5px; cursor: pointer;">Clear All</button>
+                        </div>
+                    </div>
+                    <div id="indexedPapersContainer" class="advanced-checkbox-grid" style="margin-bottom: 1.5rem;">
+                        <!-- Checkboxes will be populated here by JS -->
+                    </div>
+                    
+                    <hr style="border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                    
+                    <form id="multiQaForm">
+                        <div class="flex-row" style="align-items: center; gap: 1rem;">
+                            <input type="text" id="multiQaInput" placeholder="Ask a question across the selected papers..." required autocomplete="off" style="flex: 1; padding: 15px; border-radius:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border-color); color:white; font-size: 1.1rem;">
+                            <button type="submit" class="btn-primary" id="multiQaBtn" style="padding: 15px 30px; font-size: 1.1rem; white-space: nowrap;">Ask Papers</button>
+                        </div>
+                        <div class="loader" id="multiQaLoader" style="display: none; margin-top: 1rem;"></div>
+                    </form>
+                </div>
+                
+                <div id="multiQaResult" style="display: none; margin-top: 2rem; flex-direction: column; gap: 1.5rem;">
+                    
+                    <!-- Synthesized Answer Card -->
+                    <div class="glass-panel" style="border-left: 4px solid var(--accent);">
+                        <div class="step-header" style="margin-bottom: 1rem;">
+                            <h3 style="color: var(--accent); margin: 0; display: flex; align-items: center; gap: 8px;">
+                                <span>💡</span> Synthesized Answer
+                            </h3>
+                        </div>
+                        <div id="qaAnswerContent" style="line-height: 1.6; font-size: 1.05rem;"></div>
+                    </div>
+
+                    <!-- Cross-Paper Insights Card -->
+                    <div class="glass-panel" style="border-left: 4px solid #ff9800; display: none;" id="qaInsightsPanel">
+                        <div class="step-header" style="margin-bottom: 1rem;">
+                            <h3 style="color: #ff9800; margin: 0; display: flex; align-items: center; gap: 8px;">
+                                <span>🔄</span> Cross-Paper Insights
+                            </h3>
+                        </div>
+                        <div id="qaInsightsContent" style="line-height: 1.6; font-size: 1.05rem;"></div>
+                    </div>
+
+                    <!-- Evidence by Paper Card -->
+                    <div class="glass-panel" style="border-left: 4px solid #4caf50; display: none;" id="qaEvidencePanel">
+                        <div class="step-header" style="margin-bottom: 1rem;">
+                            <h3 style="color: #4caf50; margin: 0; display: flex; align-items: center; gap: 8px;">
+                                <span>📑</span> Evidence by Paper
+                            </h3>
+                        </div>
+                        <div id="qaEvidenceContent" style="line-height: 1.6; font-size: 1.05rem; display: flex; flex-direction: column; gap: 15px;"></div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                        <!-- Sources Used -->
+                        <div class="glass-panel">
+                            <div class="step-header" style="margin-bottom: 1rem;">
+                                <h3 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+                                    <span>📚</span> Sources Used
+                                </h3>
+                            </div>
+                            <ul id="qaSourcesList" style="list-style-type: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;"></ul>
+                        </div>
+                        
+                        <!-- Evidence Strength & Related -->
+                        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                            <div class="glass-panel">
+                                <div class="step-header" style="margin-bottom: 1rem;">
+                                    <h3 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+                                        <span>🔍</span> Evidence Strength
+                                    </h3>
+                                </div>
+                                <div id="qaEvidenceStrength" class="confidence-badge" style="display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: bold; margin-bottom: 10px; font-size: 1.1rem;"></div>
+                                <div style="margin-top: 10px;">
+                                    <button id="qaSearchWebBtn" class="btn-primary" style="display: none; width: 100%; font-size: 0.9rem; padding: 10px;">🌐 Search Web Instead</button>
+                                </div>
+                            </div>
+                            
+                            <div class="glass-panel" style="flex: 1;">
+                                <div class="step-header" style="margin-bottom: 1rem;">
+                                    <h3 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+                                        <span>🔗</span> Related Questions
+                                    </h3>
+                                </div>
+                                <ul id="qaSimilarQuestions" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Literature Review Section -->
+            <div id="review-section" class="section">
+                <h2 class="section-title">Literature Review</h2>
+                <p class="section-subtitle">Synthesize information across multiple indexed papers with full control over review style.</p>
+                
+                <form id="reviewForm">
+                    <!-- Step 1: Review Type -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Step 1</span>
+                            <h3>Choose Review Type</h3>
+                        </div>
+                        <div class="radio-group" id="reviewTypeGroup">
+                            <label class="radio-option"><input type="radio" name="reviewType" value="Narrative Review" checked><span class="radio-label">Narrative Review</span></label>
+                            <label class="radio-option"><input type="radio" name="reviewType" value="Systematic Review"><span class="radio-label">Systematic Review</span></label>
+                            <label class="radio-option"><input type="radio" name="reviewType" value="Scoping Review"><span class="radio-label">Scoping Review</span></label>
+                            <label class="radio-option"><input type="radio" name="reviewType" value="Critical Review"><span class="radio-label">Critical Review</span></label>
+                            <label class="radio-option"><input type="radio" name="reviewType" value="Meta-analysis (AI Assisted)"><span class="radio-label">Meta-analysis (AI Assisted)</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Research Topic -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Step 2</span>
+                            <h3>Research Topic</h3>
+                        </div>
+                        <textarea id="reviewTopic" rows="3" placeholder="E.g., Role of gut microbiome in obesity and metabolic disorders..." required></textarea>
+                    </div>
+
+                    <!-- Step 3: Filters -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Step 3</span>
+                            <h3>Filters</h3>
+                        </div>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label class="setting-label">Publication Years</label>
+                                <select id="reviewYears">
+                                    <option value="All Years">All Years</option>
+                                    <option value="Last 1 Year">Last 1 Year</option>
+                                    <option value="Last 3 Years">Last 3 Years</option>
+                                    <option value="Last 5 Years" selected>Last 5 Years</option>
+                                    <option value="Last 10 Years">Last 10 Years</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">Only Peer Reviewed</label>
+                                <label class="checkbox-toggle"><input type="checkbox" id="reviewPeerReviewed" checked><span class="toggle-text">Yes</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Review Settings -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Step 4</span>
+                            <h3>Review Settings</h3>
+                        </div>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label class="setting-label">Writing Style</label>
+                                <select id="reviewWritingStyle">
+                                    <option value="Academic / Formal" selected>Academic / Formal</option>
+                                    <option value="Semi-formal">Semi-formal</option>
+                                    <option value="Concise / Brief">Concise / Brief</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">Citation Style</label>
+                                <select id="reviewCitationStyle">
+                                    <option value="APA" selected>APA</option>
+                                    <option value="MLA">MLA</option>
+                                    <option value="IEEE">IEEE</option>
+                                    <option value="Chicago">Chicago</option>
+                                    <option value="Harvard">Harvard</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">Review Length</label>
+                                <select id="reviewLength">
+                                    <option value="Short (~500 words)">Short (~500 words)</option>
+                                    <option value="Medium (~1000 words)" selected>Medium (~1000 words)</option>
+                                    <option value="Long (~2000 words)">Long (~2000 words)</option>
+                                    <option value="Comprehensive (~3000+ words)">Comprehensive (~3000+ words)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Advanced Settings -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Step 5</span>
+                            <h3>Advanced Settings</h3>
+                        </div>
+                        <div class="advanced-checkbox-grid">
+                            <label class="adv-checkbox"><input type="checkbox" class="pdf-checkbox review-adv-opt" value="Find Research Gaps" checked>Find Research Gaps</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="pdf-checkbox review-adv-opt" value="Identify Common Themes" checked>Identify Common Themes</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="pdf-checkbox review-adv-opt" value="Highlight Conflicting Results" checked>Highlight Conflicting Results</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="pdf-checkbox review-adv-opt" value="Suggest Future Research" checked>Suggest Future Research</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="pdf-checkbox review-adv-opt" value="Include Citation Table" checked>Include Citation Table</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="pdf-checkbox review-adv-opt" value="Include Method Comparison" checked>Include Method Comparison</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="pdf-checkbox review-adv-opt" value="Include Dataset Comparison" checked>Include Dataset Comparison</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="pdf-checkbox review-adv-opt" value="Include Statistical Analysis" checked>Include Statistical Analysis</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="pdf-checkbox review-adv-opt" value="Generate Summary Figure" checked>Generate Summary Figure</label>
+                        </div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <div class="glass-panel" style="text-align: center;">
+                        <button type="submit" class="btn-primary btn-generate" id="reviewBtn">🚀 Generate Literature Review</button>
+                        <div class="loader" id="reviewLoader"></div>
+                    </div>
+                </form>
+
+                <div id="reviewResult" class="result-box"></div>
+            </div>
+
+            <!-- Compare Papers Section -->
+            <div id="compare-section" class="section">
+                <h2 class="section-title">Compare Research</h2>
+                <p class="section-subtitle">Evaluate and contrast papers beautifully across specific dimensions.</p>
+                
+                <form id="compareForm">
+                    <!-- Paper 1 -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Paper 1</span>
+                            <h3>Select First Paper</h3>
+                        </div>
+                        <div class="flex-row" style="margin-bottom: 1rem;">
+                            <select id="comparePdf1" style="margin-bottom: 0;">
+                                <option value="">Select a PDF...</option>
+                            </select>
+                            <label class="btn-primary" style="padding: 15px; cursor: pointer; white-space: nowrap;">
+                                📁 Upload New
+                                <input type="file" id="uploadPdf1" accept=".pdf" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="loader" id="uploadLoader1" style="display: none;"></div>
+                    </div>
+
+                    <!-- Paper 2 -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Paper 2</span>
+                            <h3>Select Second Paper</h3>
+                        </div>
+                        <div class="flex-row" style="margin-bottom: 1rem;">
+                            <select id="comparePdf2" style="margin-bottom: 0;">
+                                <option value="">Select a PDF...</option>
+                            </select>
+                            <label class="btn-primary" style="padding: 15px; cursor: pointer; white-space: nowrap;">
+                                📁 Upload New
+                                <input type="file" id="uploadPdf2" accept=".pdf" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="loader" id="uploadLoader2" style="display: none;"></div>
+                    </div>
+
+                    <!-- Comparison Options -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Options</span>
+                            <h3>Comparison Options</h3>
+                        </div>
+                        <div class="advanced-checkbox-grid">
+                            <label class="adv-checkbox"><input type="checkbox" class="compare-opt" value="Full Paper">Full Paper</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="compare-opt" value="Abstract" checked>Abstract</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="compare-opt" value="Introduction">Introduction</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="compare-opt" value="Methodology" checked>Methodology</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="compare-opt" value="Dataset" checked>Dataset</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="compare-opt" value="Results" checked>Results</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="compare-opt" value="Statistical Analysis">Statistical Analysis</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="compare-opt" value="Limitations">Limitations</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="compare-opt" value="Future Work">Future Work</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="compare-opt" value="Novel Contributions" checked>Novel Contributions</label>
+                        </div>
+                    </div>
+
+                    <!-- Compare Button -->
+                    <div class="glass-panel" style="text-align: center;">
+                        <button type="submit" class="btn-primary btn-generate" id="compareBtn">🔍 Analyze and Compare Papers</button>
+                        <div class="loader" id="compareLoader"></div>
+                    </div>
+                </form>
+                
+                <div id="compareResult" class="result-box"></div>
+            </div>
+
+            <!-- Report Generator Section -->
+            <div id="report-section" class="section">
+                <h2 class="section-title">Report Generator</h2>
+                <p class="section-subtitle">Automatically draft comprehensive, structured research reports.</p>
+                
+                <form id="reportForm">
+                    <!-- Step 1: Report Type -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Step 1</span>
+                            <h3>Choose Report Type</h3>
+                        </div>
+                        <div class="radio-group">
+                            <label class="radio-card"><input type="radio" name="reportType" value="Research Summary"> Research Summary</label>
+                            <label class="radio-card"><input type="radio" name="reportType" value="Literature Review"> Literature Review</label>
+                            <label class="radio-card"><input type="radio" name="reportType" value="Paper Comparison Report"> Paper Comparison Report</label>
+                            <label class="radio-card"><input type="radio" name="reportType" value="Project Report" checked> Project Report</label>
+                            <label class="radio-card"><input type="radio" name="reportType" value="Journal Style Report"> Journal Style Report</label>
+                            <label class="radio-card"><input type="radio" name="reportType" value="Thesis Draft"> Thesis Draft</label>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Select Research Paper -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Step 2</span>
+                            <h3>Select Research Paper</h3>
+                        </div>
+                        
+                        <div class="flex-row" style="margin-bottom: 1rem;">
+                            <select id="reportPdfSelect" style="margin-bottom: 0;">
+                                <option value="">Select a PDF...</option>
+                            </select>
+                            <label class="btn-primary" style="padding: 15px; cursor: pointer; white-space: nowrap;">
+                                📁 Upload New
+                                <input type="file" id="reportUploadPdf" accept=".pdf" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="loader" id="reportUploadLoader" style="display: none;"></div>
+                    </div>
+
+                    <!-- Step 3: Settings -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Step 3</span>
+                            <h3>Report Settings</h3>
+                        </div>
+                        
+                        <div class="setting-grid">
+                            <div class="setting-item">
+                                <label class="setting-label">Maximum Papers</label>
+                                <input type="number" id="reportMaxPapers" value="20" min="1" max="100" style="width:100%; padding: 12px; background:rgba(0,0,0,0.4); border:1px solid var(--border-color); border-radius:8px; color:var(--text-color);">
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">Citation Style</label>
+                                <select id="reportCitationStyle">
+                                    <option value="APA">APA</option>
+                                    <option value="MLA">MLA</option>
+                                    <option value="Chicago">Chicago</option>
+                                    <option value="IEEE">IEEE</option>
+                                    <option value="Vancouver">Vancouver</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item" style="margin-top: 1.5rem;">
+                            <label class="setting-label">Report Length</label>
+                            <div class="radio-group" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                                <label class="radio-card"><input type="radio" name="reportLength" value="Short"> Short</label>
+                                <label class="radio-card"><input type="radio" name="reportLength" value="Medium"> Medium</label>
+                                <label class="radio-card"><input type="radio" name="reportLength" value="Detailed" checked> Detailed</label>
+                                <label class="radio-card"><input type="radio" name="reportLength" value="Publication Ready"> Publication Ready</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Advanced Options -->
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Step 4</span>
+                            <h3>Advanced Options</h3>
+                        </div>
+                        <div class="advanced-checkbox-grid">
+                            <label class="adv-checkbox"><input type="checkbox" class="report-adv-opt" value="Executive Summary" checked> Executive Summary</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="report-adv-opt" value="Method Comparison" checked> Method Comparison</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="report-adv-opt" value="Results Comparison" checked> Results Comparison</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="report-adv-opt" value="Research Gaps" checked> Research Gaps</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="report-adv-opt" value="Future Directions" checked> Future Directions</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="report-adv-opt" value="Citation Table" checked> Citation Table</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="report-adv-opt" value="Figures & Tables Summary"> Figures & Tables Summary</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="report-adv-opt" value="AI Recommendations" checked> AI Recommendations</label>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 2rem;">
+                            <button type="submit" class="btn-primary btn-generate" id="reportBtn">📝 Generate Report</button>
+                            <div class="loader" id="reportLoader" style="display: none;"></div>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="reportResult" class="result-box"></div>
+            </div>
+
+            <!-- Citation Explorer Section -->
+            <div id="citations-section" class="section">
+                <h2 class="section-title">Citation Explorer</h2>
+                <p class="section-subtitle">Deep dive into a paper's references and cited works.</p>
+                <form id="citationForm">
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Source</span>
+                            <h3>Upload Research Paper</h3>
+                        </div>
+                        <div class="flex-row" style="margin-bottom: 1rem;">
+                            <select id="citationPdfSelect" style="margin-bottom: 0;">
+                                <option value="">Select a PDF...</option>
+                            </select>
+                            <label class="btn-primary" style="padding: 15px; cursor: pointer; white-space: nowrap;">
+                                📁 Upload New
+                                <input type="file" id="citationUploadPdf" accept=".pdf" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="loader" id="citationUploadLoader" style="display: none;"></div>
+                    </div>
+
+                    <div class="glass-panel">
+                        <div class="step-header">
+                            <span class="step-badge">Settings</span>
+                            <h3>Options</h3>
+                        </div>
+                        <div class="advanced-checkbox-grid">
+                            <label class="adv-checkbox"><input type="checkbox" class="citation-opt" value="Extract References" checked> Extract References</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="citation-opt" value="Categorize References" checked> Categorize References</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="citation-opt" value="Find Most Cited Authors" checked> Find Most Cited Authors</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="citation-opt" value="Identify Publication Years" checked> Identify Publication Years</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="citation-opt" value="Group by Research Area" checked> Group by Research Area</label>
+                            <label class="adv-checkbox"><input type="checkbox" class="citation-opt" value="Export References" checked> Export References</label>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 2rem;">
+                            <button type="submit" class="btn-primary btn-generate" id="citationBtn">🔗 Extract Citations</button>
+                            <div class="loader" id="citationLoader" style="display: none;"></div>
+                        </div>
+                    </div>
+                </form>
+                <div id="citationResult" class="result-box"></div>
+            </div>
+
+            <!-- Paper Statistics Section -->
+            <div id="stats-section" class="section">
+                <h2 class="section-title">Project Statistics</h2>
+                <p class="section-subtitle">Overview of your indexed research papers.</p>
+                <div class="glass-panel">
+                    <button id="statsBtn" class="btn-primary" style="margin-bottom: 1rem;">Load Statistics</button>
+                    <div class="loader" id="statsLoader"></div>
+                    <div id="statsResult" class="result-box"></div>
+                </div>
+            </div>
+
+            <!-- Paper Library Section -->
+            <div id="library-section" class="section">
+                <h2 class="section-title">Paper Library</h2>
+                <p class="section-subtitle">List of all currently indexed PDFs available to the AI.</p>
+                <div class="glass-panel">
+                    <button id="libraryBtn" class="btn-primary" style="margin-bottom: 1rem;">Refresh Library</button>
+                    <div class="loader" id="libraryLoader"></div>
+                    <div id="libraryResult" class="result-box"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

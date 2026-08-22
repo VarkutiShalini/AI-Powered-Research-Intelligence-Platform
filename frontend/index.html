@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AI Research Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <h1>Nexus AI</h1>
+            <p>Advanced Research & Intelligence System</p>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Username or Email</label>
+                    <input type="text" id="username" required placeholder="Enter your ID">
+                </div>
+                <div class="input-group">
+                    <label>Access Key</label>
+                    <input type="password" id="password" required placeholder="Enter access key">
+                </div>
+                <button type="submit" class="btn-primary">Initialize Session</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Mock authentication, just redirect to dashboard
+            const btn = this.querySelector('button');
+            btn.innerHTML = 'Authenticating...';
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 800);
+        });
+    </script>
+</body>
+</html>
